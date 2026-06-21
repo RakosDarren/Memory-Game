@@ -4,7 +4,6 @@ import HomePage from './components/HomePage';
 import SetupPage from './components/SetupPage';
 import GamePage from './components/GamePage';
 import EndPage from './components/EndPage';
-import LeaderboardPage from './components/LeaderboardPage';
 import StatsPage from './components/StatsPage';
 import './App.css';
 
@@ -56,7 +55,7 @@ function App() {
           />
         );
       case 'leaderboard':
-        return <LeaderboardPage onBack={() => navigate('home')} />;
+        return <StatsPage onBack={() => navigate('home')} />;
       case 'stats':
         return <StatsPage onBack={() => navigate('home')} />;
       default:

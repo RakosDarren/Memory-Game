@@ -21,7 +21,22 @@ export default function HomePage({ onPlay }) {
   }, []);
 
   const scrollToHowTo = () => {
-    document.getElementById('how-to-play')?.scrollIntoView({ behavior: 'smooth' });
+    const el = document.getElementById('how-to-play');
+    if (!el) return;
+    const targetY = el.getBoundingClientRect().top + window.scrollY - 68;
+    const startY = window.scrollY;
+    const dist = targetY - startY;
+    if (dist === 0) return;
+    const duration = 600;
+    let startTime = null;
+    const ease = t => t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t;
+    const step = (ts) => {
+      if (!startTime) startTime = ts;
+      const progress = Math.min((ts - startTime) / duration, 1);
+      window.scrollTo(0, startY + dist * ease(progress));
+      if (progress < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
   };
 
   return (
@@ -31,7 +46,7 @@ export default function HomePage({ onPlay }) {
         <div className="home-text">
           <p className="home-eyebrow">Daily Brain Training</p>
           <h1 className="home-headline">
-            Exercise your<br />memory.
+            Exercise your<br />memory
           </h1>
           <p className="home-description">
             Match pairs of cards at your own pace. No timers, no pressure — unless you want them.

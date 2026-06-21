@@ -7,7 +7,6 @@ export default function Navbar({ view, onNav, gameConfig, gameState }) {
     <header className="navbar">
       <div className="navbar-inner">
         <button className="nav-logo" onClick={() => !isInGame && onNav('home')}>
-          <span className="nav-logo-icon">🧠</span>
           <span className="nav-logo-text">MemoryMatch</span>
         </button>
 
@@ -25,13 +24,7 @@ export default function Navbar({ view, onNav, gameConfig, gameState }) {
                 Play
               </button>
               <button
-                className={`nav-link ${view === 'leaderboard' ? 'active' : ''}`}
-                onClick={() => onNav('leaderboard')}
-              >
-                Leaderboard
-              </button>
-              <button
-                className={`nav-link ${view === 'stats' ? 'active' : ''}`}
+                className={`nav-link ${view === 'stats' || view === 'leaderboard' ? 'active' : ''}`}
                 onClick={() => onNav('stats')}
               >
                 My Stats
