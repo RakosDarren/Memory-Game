@@ -1,14 +1,20 @@
 import { useState } from 'react';
-import { THEMES, DIFFICULTIES } from '../data/gameData';
+import { THEMES, DIFFICULTIES, formatTime } from '../data/gameData';
 
 export default function SetupPage({ onStart, onBack }) {
   const [step, setStep] = useState(1);
   const [selectedDifficulty, setSelectedDifficulty] = useState('beginner');
   const [selectedTheme, setSelectedTheme] = useState('nature');
   const [useTimer, setUseTimer] = useState(false);
+  const [timerDuration, setTimerDuration] = useState(DIFFICULTIES.beginner.defaultTimer);
 
   const difficulty = DIFFICULTIES[selectedDifficulty];
   const theme = THEMES[selectedTheme];
+
+  const handleDifficultySelect = (key) => {
+    setSelectedDifficulty(key);
+    setTimerDuration(DIFFICULTIES[key].defaultTimer);
+  };
 
   const handleNext = () => {
     if (step === 1) setStep(2);
@@ -21,7 +27,7 @@ export default function SetupPage({ onStart, onBack }) {
       pairs: difficulty.pairs,
       cols: difficulty.cols,
       useTimer,
-      timerDuration: useTimer ? difficulty.defaultTimer : null,
+      timerDuration: useTimer ? timerDuration : null,
     });
   };
 
@@ -47,7 +53,7 @@ export default function SetupPage({ onStart, onBack }) {
               <button
                 key={key}
                 className={`difficulty-option ${selectedDifficulty === key ? 'selected' : ''}`}
-                onClick={() => setSelectedDifficulty(key)}
+                onClick={() => handleDifficultySelect(key)}
               >
                 <div className="difficulty-info">
                   <div className="difficulty-grid-preview">
@@ -66,22 +72,43 @@ export default function SetupPage({ onStart, onBack }) {
             ))}
           </div>
 
-          <label className="timer-toggle">
-            <span className="timer-toggle-label">
-              <span>⏱ Enable countdown timer</span>
-              <span className="timer-sublabel">
-                {difficulty.defaultTimer}s · Adds time pressure
+          <div className={`timer-section ${useTimer ? 'timer-active' : ''}`}>
+            <label className="timer-toggle">
+              <span className="timer-toggle-label">
+                <span>⏱ Enable countdown timer</span>
+                <span className="timer-sublabel">
+                  {useTimer
+                    ? `${formatTime(timerDuration)} · Countdown active`
+                    : 'Adds time pressure'}
+                </span>
               </span>
-            </span>
-            <input
-              type="checkbox"
-              checked={useTimer}
-              onChange={(e) => setUseTimer(e.target.checked)}
-            />
-            <span className="toggle-track">
-              <span className="toggle-thumb" />
-            </span>
-          </label>
+              <input
+                type="checkbox"
+                checked={useTimer}
+                onChange={(e) => setUseTimer(e.target.checked)}
+              />
+              <span className="toggle-track">
+                <span className="toggle-thumb" />
+              </span>
+            </label>
+            {useTimer && (
+              <div className="timer-duration-picker">
+                <span className="duration-label">Duration</span>
+                <div className="duration-options">
+                  {[30, 60, 90, 120, 180].map((d) => (
+                    <button
+                      key={d}
+                      type="button"
+                      className={`duration-btn ${timerDuration === d ? 'selected' : ''}`}
+                      onClick={() => setTimerDuration(d)}
+                    >
+                      {formatTime(d)}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
 
           <div className="setup-actions">
             <button className="btn btn-ghost" onClick={onBack}>← Back</button>

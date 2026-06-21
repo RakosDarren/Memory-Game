@@ -14,8 +14,6 @@ export function useGameState(config) {
   const [gameStatus, setGameStatus] = useState('playing');
   // Two non-matching cards are face-up, waiting for 5s timeout or next click
   const [awaitingFlipBack, setAwaitingFlipBack] = useState(false);
-  // True during the 600ms after a match is confirmed, before cards are cleared
-  const matchPendingRef = useRef(false);
 
   const timerRef = useRef(null);
   const flipBackRef = useRef(null);
@@ -45,7 +43,6 @@ export function useGameState(config) {
 
   const flipCard = useCallback((cardId) => {
     if (gameStatus !== 'playing') return;
-    if (matchPendingRef.current) return;
     if (matched.includes(cardId)) return;
     if (flipped.includes(cardId)) return;
 
@@ -70,17 +67,12 @@ export function useGameState(config) {
     setMoves((m) => m + 1);
 
     if (cards[firstId].emoji === cards[cardId].emoji) {
-      // Match — block input during the brief confirmation pause
-      matchPendingRef.current = true;
-      setTimeout(() => {
-        setMatched((prev) => {
-          const next = [...prev, firstId, cardId];
-          if (next.length === cards.length) setGameStatus('won');
-          return next;
-        });
-        setFlipped([]);
-        matchPendingRef.current = false;
-      }, 600);
+      setMatched((prev) => {
+        const next = [...prev, firstId, cardId];
+        if (next.length === cards.length) setGameStatus('won');
+        return next;
+      });
+      setFlipped([]);
     } else {
       // No match — count mismatch and keep cards visible for 5s or until next click
       setMismatches((m) => m + 1);

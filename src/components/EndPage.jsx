@@ -1,12 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
 import { DIFFICULTIES, formatTime } from '../data/gameData';
 
-function saveResult(difficulty, finalTime, mismatches, gameStatus) {
+function saveResult(config, finalTime, mismatches, gameStatus) {
   try {
-    const key = `mm_scores_${difficulty}`;
+    const key = `mm_scores_${config.difficulty}`;
     const scores = JSON.parse(localStorage.getItem(key) || '[]');
     if (gameStatus === 'won') {
-      scores.push({ time: finalTime, mismatches, date: new Date().toLocaleDateString() });
+      scores.push({
+        time: finalTime,
+        mismatches,
+        date: new Date().toLocaleDateString(),
+        useTimer: config.useTimer || false,
+        timerDuration: config.timerDuration || null,
+      });
       scores.sort((a, b) => a.mismatches - b.mismatches || a.time - b.time);
       localStorage.setItem(key, JSON.stringify(scores.slice(0, 10)));
     }
@@ -39,7 +45,7 @@ export default function EndPage({ result, config, onPlayAgain, onHome }) {
   useEffect(() => {
     if (hasSaved.current) return;
     hasSaved.current = true;
-    saveResult(config.difficulty, result.finalTime, result.mismatches, result.gameStatus);
+    saveResult(config, result.finalTime, result.mismatches, result.gameStatus);
     try {
       const data = JSON.parse(localStorage.getItem('mm_streak') || '{}');
       setStreak(data.count || 0);
@@ -58,7 +64,7 @@ export default function EndPage({ result, config, onPlayAgain, onHome }) {
         <p className="end-subtitle">
           {won
             ? `All ${config.pairs} pairs matched!`
-            : `You matched ${result.mismatches >= 0 ? config.pairs - Math.floor(result.mismatches) : 0} pairs before time ran out.`}
+            : `You matched ${result.pairsMatched} of ${config.pairs} pairs before time ran out.`}
         </p>
 
         {won && (
@@ -78,7 +84,7 @@ export default function EndPage({ result, config, onPlayAgain, onHome }) {
           <div className="end-stat">
             <span className="end-stat-label">Pairs matched</span>
             <span className="end-stat-value">
-              {won ? config.pairs : '—'} / {config.pairs}
+              {won ? config.pairs : result.pairsMatched} / {config.pairs}
             </span>
           </div>
           <div className="end-stat">

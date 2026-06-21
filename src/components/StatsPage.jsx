@@ -95,6 +95,7 @@ export default function StatsPage({ onBack }) {
               <span>Date</span>
               <span>Time</span>
               <span>Mismatches</span>
+              <span>Timer</span>
             </div>
             {leaderboardScores.map((s, i) => (
               <div key={i} className={`score-row ${i === 0 ? 'score-top' : ''}`}>
@@ -104,6 +105,7 @@ export default function StatsPage({ onBack }) {
                 <span>{s.date}</span>
                 <span className="score-time">{formatTime(s.time)}</span>
                 <span>{s.mismatches}</span>
+                <span>{s.timerDuration ? `⏱ ${formatTime(s.timerDuration)}` : '—'}</span>
               </div>
             ))}
           </div>

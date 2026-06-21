@@ -41,7 +41,7 @@ export default function GamePage({ config, onEnd, onQuit, onStateChange }) {
   useEffect(() => {
     if (gameStatus !== 'playing') {
       const timer = setTimeout(() => {
-        onEnd({ stars, mismatches, moves, finalTime, gameStatus });
+        onEnd({ stars, mismatches, moves, finalTime, gameStatus, pairsMatched });
       }, 800);
       return () => clearTimeout(timer);
     }
